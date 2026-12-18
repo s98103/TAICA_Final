@@ -1,0 +1,231 @@
+/* 字型：jf open 粉圓（SIL OFL 1.1，見 assets/fonts/jf-openhuninn-LICENSE.txt） */
+@font-face {
+  font-family: "Huninn";
+  src: url("assets/fonts/huninn.woff") format("woff");
+  font-display: block;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --yellow: #ffd23f;
+  --ink: #2b1d14;
+  --panel: rgba(16, 20, 52, 0.92);
+  --font: "Huninn", "Microsoft JhengHei", "PingFang TC", sans-serif;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: #0b0e24;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: var(--font);
+}
+
+/* 舞台：維持 16:9，置中放大；所有介面都疊在畫布上面 */
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  transform: translate(-50%, -50%);
+  container-type: size;          /* 讓下面可以用 cqw（舞台寬度的 1%）當字級單位 */
+}
+#game { width: 100%; height: 100%; display: block; }
+#ui { position: absolute; inset: 0; pointer-events: none; color: #fff; }
+#ui > * { pointer-events: auto; }
+.hidden { display: none !important; }
+
+/* ── 共用按鈕 ── */
+.btn {
+  font-family: var(--font);
+  font-size: 2.3cqw;
+  padding: 0.9cqw 2.6cqw;
+  border-radius: 999px;
+  border: 0.3cqw solid var(--ink);
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: 0 0.5cqw 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn:hover { transform: translateY(-0.15cqw); }
+.btn:active { transform: translateY(0.4cqw); box-shadow: 0 0.1cqw 0 var(--ink); }
+.btn.alt { background: #fff6dc; }
+.btn.big { font-size: 3cqw; padding: 1.2cqw 3.6cqw; }
+
+/* ── 主畫面 ── */
+.screen { position: absolute; inset: 0; }
+#scrTitle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 5cqw;
+  pointer-events: none;
+}
+#scrTitle .title-buttons { pointer-events: auto; }
+.title {
+  font-size: 7.4cqw;
+  font-weight: normal;
+  color: var(--yellow);
+  letter-spacing: 0.3cqw;
+  text-shadow: 0 0.5cqw 0 var(--ink), 0 0 2cqw rgba(255, 210, 63, 0.4);
+  -webkit-text-stroke: 0.25cqw var(--ink);
+  paint-order: stroke fill;
+}
+.sub { font-size: 1.9cqw; margin-top: 1cqw; text-shadow: 0 0.2cqw 0 var(--ink); }
+.title-buttons { display: flex; gap: 2.4cqw; margin-top: 2.6cqw; }
+.best { font-size: 1.6cqw; color: #c8cbe8; margin-top: 1.4cqw; }
+
+/* ── 彈出視窗 ── */
+.modal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 8, 24, 0.62);
+}
+.modal.clear { background: rgba(6, 8, 24, 0.35); }
+.panel {
+  background: var(--panel);
+  border: 0.25cqw solid rgba(255, 255, 255, 0.25);
+  border-radius: 2cqw;
+  padding: 2.4cqw 3cqw;
+  text-align: center;
+}
+.panel h2 { font-weight: normal; font-size: 3.4cqw; color: var(--yellow); margin-bottom: 1.4cqw; }
+.panel.small { display: flex; flex-direction: column; gap: 1.4cqw; min-width: 28cqw; }
+
+/* 遊戲說明 */
+.help { width: 90cqw; max-height: 94%; text-align: left; overflow: auto; padding: 1.8cqw 2.4cqw; }
+.help h2 { text-align: center; margin-bottom: 1cqw; }
+.help h3 { font-weight: normal; font-size: 1.8cqw; color: var(--yellow); margin: 0.6cqw 0 0.6cqw; }
+.help h3:first-child { margin-top: 0; }
+.help p { font-size: 1.5cqw; line-height: 1.5; }
+.help b { color: var(--yellow); font-weight: normal; }
+/* 三個步驟：放在同一個長條裡，一行排完、不換行 */
+.steps {
+  list-style: none; display: flex; justify-content: center; align-items: center; gap: 2.2cqw;
+  background: rgba(255, 255, 255, 0.06); border-radius: 1.2cqw; padding: 0.9cqw 1.4cqw; margin-bottom: 1.2cqw;
+}
+.steps li { display: flex; align-items: center; gap: 0.7cqw; font-size: 1.55cqw; white-space: nowrap; }
+.steps li + li::before { content: "→"; color: #9fa4cc; margin-right: 1.5cqw; }
+.steps span {
+  flex: none; width: 2.8cqw; height: 2.8cqw; border-radius: 50%;
+  background: var(--yellow); color: var(--ink); font-size: 1.7cqw;
+  display: flex; align-items: center; justify-content: center;
+}
+.help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4cqw; }
+.help-card { background: rgba(255, 255, 255, 0.05); border-radius: 1.4cqw; padding: 1.2cqw 1.4cqw; }
+.keys { font-size: 1.4cqw; border-collapse: collapse; width: 100%; margin-bottom: 0.6cqw; }
+.keys td { padding: 0.35cqw 0.6cqw 0.35cqw 0; color: #e6e8ff; }
+.keys td:first-child { color: #fff; white-space: nowrap; }
+.keys td:last-child { color: #9fa4cc; }
+kbd {
+  font-family: var(--font);
+  background: #fff6dc;
+  color: var(--ink);
+  border-radius: 0.5cqw;
+  padding: 0 0.6cqw;
+  box-shadow: 0 0.2cqw 0 var(--ink);
+}
+/* 按鈕介紹：圖示在左、說明在右，一行一個 */
+.tool-help { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.7cqw 1cqw; }
+.tool-help li { display: flex; align-items: center; gap: 0.8cqw; font-size: 1.4cqw; }
+.tool-help small { display: block; color: #9fa4cc; font-size: 1.2cqw; }
+.tool-help kbd { font-size: 1.1cqw; margin-left: 0.4cqw; }
+/* 左邊的卡片：內容平均分散到整張卡片的高度，下面才不會空一大塊 */
+.help-card.fill { display: flex; flex-direction: column; }
+.help-card.fill .keys { flex: 2; font-size: 1.5cqw; }
+.help-card.fill .tool-help { flex: 3; align-content: space-evenly; }
+.help-card.fill h3 + * { margin-top: 0.3cqw; }
+.tool.demo { width: 3.4cqw; height: 3.4cqw; cursor: default; flex: none; }
+.tool.demo:hover { background: rgba(10, 14, 40, 0.55); }
+/* 障礙物圖鑑 */
+.icons { display: flex; gap: 1cqw; flex-wrap: wrap; margin-bottom: 0.4cqw; }
+.icon { display: flex; flex-direction: column; align-items: center; font-size: 1.35cqw; color: #e6e8ff; width: 9cqw; text-align: center; }
+.icon canvas { width: 7cqw; height: 5.25cqw; background: rgba(255, 255, 255, 0.06); border-radius: 1cqw; margin-bottom: 0.3cqw; }
+.icon small { color: var(--yellow); font-size: 1.1cqw; line-height: 1.3; white-space: nowrap; }
+.help .btn { display: block; margin: 1.2cqw auto 0; }
+
+/* 工具列 */
+#toolbar { position: absolute; top: 1.2cqw; right: 1.2cqw; display: flex; gap: 0.8cqw; }
+.tool {
+  width: 4.4cqw;
+  height: 4.4cqw;
+  border-radius: 50%;
+  border: 0.22cqw solid rgba(255, 255, 255, 0.55);
+  background: rgba(10, 14, 40, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.tool:hover { background: rgba(255, 210, 63, 0.35); }
+.tool.active { background: rgba(255, 210, 63, 0.55); }
+.tool svg { width: 62%; height: 62%; fill: #fff; stroke: #fff; }
+.tool .off { display: none; }
+.tool.muted .on { display: none; }
+.tool.muted .off { display: block; }
+
+/* 成功／失敗畫面 */
+.result { display: flex; align-items: center; gap: 2cqw; text-align: left; padding: 2cqw 4cqw 2cqw 2cqw; }
+.result .hero { height: 34cqw; width: auto; filter: drop-shadow(0 0.8cqw 0 rgba(0, 0, 0, 0.35)); }
+.result.win .hero { height: 26cqw; }
+.result-text h2 { font-size: 4cqw; margin-bottom: 1.2cqw; letter-spacing: 0.15em; }
+.result-text p { font-size: 1.9cqw; margin-bottom: 1.1cqw; letter-spacing: 0.08em; line-height: 1.5; }
+.good { color: #6ee07a !important; }
+.bad { color: #ff8a8a !important; }
+.plus { color: var(--yellow); font-size: 2.6cqw !important; }
+.warn { color: var(--yellow); }
+.muted { color: #c8cbe8; }
+.stats { display: grid; grid-template-columns: auto auto; gap: 0.5cqw 2.4cqw; font-size: 2cqw; margin: 1.4cqw 0; }
+.stats dt { color: #c8cbe8; }
+.stats dd { color: #fff; text-align: right; }
+.score { font-size: 3.2cqw !important; color: var(--yellow); }
+.result .best { margin-top: 0; }
+.result .row { display: flex; gap: 1.6cqw; margin-top: 1.4cqw; }
+
+/* 手機按鈕 */
+#controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2cqw;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2.4cqw;
+  pointer-events: none;
+}
+.ctrl {
+  pointer-events: auto;
+  width: 13cqw;
+  height: 13cqw;
+  border-radius: 50%;
+  border: 0.35cqw solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 210, 63, 0.3);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 2.2cqw;
+  line-height: 1.3;
+  touch-action: none;
+}
+.ctrl:active { background: rgba(255, 210, 63, 0.7); }
+@media (pointer: fine) { #controls { display: none !important; } }
+
+#rotate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #0b0e24;
+  color: #fff;
+  font: 24px var(--font);
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+@media (pointer: coarse) and (orientation: portrait) { #rotate { display: flex; } }

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>追垃圾車大作戰</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game"></canvas>
+
+    <div id="ui">
+      <!-- 主畫面 -->
+      <section id="scrTitle" class="screen">
+        <h1 class="title">追垃圾車大作戰</h1>
+        <p class="sub">垃圾車的音樂響了！穿著睡衣和藍白拖，快去追！</p>
+        <div class="title-buttons">
+          <button id="btnStart" class="btn big">開始遊戲</button>
+          <button id="btnHelp" class="btn big alt">遊戲說明</button>
+        </div>
+        <p id="bestTitle" class="best"></p>
+      </section>
+
+      <!-- 遊戲說明：上面三步驟 → 左邊操作和按鈕、右邊障礙物圖鑑 -->
+      <section id="scrHelp" class="screen modal hidden">
+        <div class="panel help">
+          <h2>遊戲說明</h2>
+          <ol class="steps">
+            <li><span>1</span>聽到垃圾車音樂，衝出門</li>
+            <li><span>2</span>追到 <b>0 m</b> 就能倒垃圾</li>
+            <li><span>3</span>撞到會跌倒，超過 <b>150 m</b> 遊戲結束</li>
+          </ol>
+          <div class="help-grid">
+            <div class="help-card fill">
+              <h3>操作</h3>
+              <table class="keys">
+                <tr><td>跳躍</td><td><kbd>空白鍵</kbd> 或 <kbd>↑</kbd></td><td>手機：右下按鈕</td></tr>
+                <tr><td>滑行</td><td>按住 <kbd>↓</kbd></td><td>手機：左下按鈕</td></tr>
+                <tr><td>快速落地</td><td>跳起來時按 <kbd>↓</kbd></td><td></td></tr>
+              </table>
+              <h3>右上角的按鈕</h3>
+              <ul class="tool-help">
+              <li><span class="tool demo"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><div><b>暫停</b> <kbd>P</kbd><small>可以繼續、重來或回主畫面</small></div></li>
+              <li><span class="tool demo"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2"/></svg></span><div><b>靜音</b> <kbd>M</kbd><small>關掉／打開音樂和音效</small></div></li>
+              <li><span class="tool demo"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke-width="2" stroke-dasharray="3 2"/></svg></span><div><b>碰撞框</b> <kbd>H</kbd><small>顯示怎樣算撞到</small></div></li>
+              <li><span class="tool demo"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1" fill="none" stroke-width="2.4"/><path d="M4 3v5h5z"/></svg></span><div><b>重新開始</b><small>從第 1 站重新追</small></div></li>
+              <li><span class="tool demo"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><div><b>回主畫面</b><small>結束這一局</small></div></li>
+              </ul>
+            </div>
+            <div class="help-card">
+              <h3>要跳過的</h3>
+              <div class="icons" data-types="scooter,cone,cart"></div>
+              <h3>要滑過的</h3>
+              <div class="icons" data-types="pole,sign"></div>
+              <h3>道具</h3>
+              <div class="icons" data-types="bottle,boba"></div>
+            </div>
+          </div>
+          <button id="btnHelpClose" class="btn">知道了！</button>
+        </div>
+      </section>
+
+      <!-- 遊戲中的工具列 -->
+      <nav id="toolbar" class="hidden">
+        <button class="tool" id="tPause" title="暫停（P）">
+          <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        </button>
+        <button class="tool" id="tMute" title="靜音（M）">
+          <svg viewBox="0 0 24 24" class="on"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2"/></svg>
+          <svg viewBox="0 0 24 24" class="off"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke-width="2"/></svg>
+        </button>
+        <button class="tool" id="tHitbox" title="顯示碰撞框（H）">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke-width="2" stroke-dasharray="3 2"/></svg>
+        </button>
+        <button class="tool" id="tRestart" title="重新開始">
+          <svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1" fill="none" stroke-width="2.4"/><path d="M4 3v5h5z"/></svg>
+        </button>
+        <button class="tool" id="tHome" title="回主畫面">
+          <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+        </button>
+      </nav>
+
+      <!-- 暫停 -->
+      <section id="scrPause" class="screen modal hidden">
+        <div class="panel small">
+          <h2>暫停中</h2>
+          <button id="btnResume" class="btn">繼續追</button>
+          <button id="btnPauseRestart" class="btn alt">重新開始</button>
+          <button id="btnPauseHome" class="btn alt">回主畫面</button>
+        </div>
+      </section>
+
+      <!-- 成功倒垃圾 -->
+      <section id="scrCatch" class="screen modal clear hidden">
+        <div class="panel result win">
+          <img src="assets/raccoon/win-big.png" alt="成功的浣熊" class="hero">
+          <div class="result-text">
+            <h2 class="good">成功倒垃圾！</h2>
+            <p class="plus">+500 分</p>
+            <p>垃圾車開往下一站⋯⋯</p>
+            <p class="warn">下一站會更快！</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 結算 -->
+      <section id="scrOver" class="screen modal hidden">
+        <div class="panel result lose">
+          <img src="assets/raccoon/lose-big.png" alt="失敗的浣熊" class="hero">
+          <div class="result-text">
+            <h2 class="bad">垃圾車開走了⋯⋯</h2>
+            <p class="muted">垃圾要在家裡多住一天了</p>
+            <dl class="stats">
+              <dt>倒垃圾成功</dt><dd id="sCatch">0 次</dd>
+              <dt>回收寶特瓶</dt><dd id="sBottle">0 個</dd>
+              <dt>跌倒</dt><dd id="sHit">0 次</dd>
+              <dt>跑了</dt><dd id="sMeter">0 m</dd>
+            </dl>
+            <p class="score">分數 <span id="sScore">0</span></p>
+            <p id="sBest" class="best"></p>
+            <div class="row">
+              <button id="btnRetry" class="btn">再追一次</button>
+              <button id="btnOverHome" class="btn alt">回主畫面</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 手機按鈕 -->
+    <div id="controls" class="hidden">
+      <button id="btnSlide" class="ctrl">滑行<br>⬇</button>
+      <button id="btnJump" class="ctrl">跳躍<br>⬆</button>
+    </div>
+  </div>
+  <div id="rotate">請把手機轉成橫向 📱↻</div>
+
+  <!-- 依序載入：設定 → 素材表 → 障礙片段（手寫＋AI 產生）→ 聲音 → 主程式 -->
+  <script src="js/config.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/chunks.js"></script>
+  <script src="js/chunks_ai.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
