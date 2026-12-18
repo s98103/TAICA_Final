@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>追垃圾車大作戰</title>
+  <!-- 加到手機主畫面：iPhone 用 Safari「分享 → 加入主畫面」，之後從圖示打開就沒有網址列（全螢幕） -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="追垃圾車">
+  <meta name="theme-color" content="#0b0e24">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -130,8 +139,13 @@
 
     <!-- 手機按鈕 -->
     <div id="controls" class="hidden">
-      <button id="btnSlide" class="ctrl">滑行<br>⬇</button>
-      <button id="btnJump" class="ctrl">跳躍<br>⬆</button>
+      <!-- 箭頭用 SVG 畫（emoji 箭頭在 iPhone 上會變成藍色方塊貼圖） -->
+      <button id="btnSlide" class="ctrl slide" aria-label="滑行">
+        <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg><span>滑行</span>
+      </button>
+      <button id="btnJump" class="ctrl jump" aria-label="跳躍">
+        <svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg><span>跳躍</span>
+      </button>
     </div>
   </div>
   <div id="rotate">請把手機轉成橫向 📱↻</div>
