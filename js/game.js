@@ -67,6 +67,7 @@
     $("toolbar").classList.toggle("hidden", !(s === "play" || s === "pause" || s === "catch"));
     $("controls").classList.toggle("hidden", !(s === "play" || s === "intro"));
     $("scrPause").classList.toggle("hidden", s !== "pause");
+    $("tPause").classList.toggle("active", s === "pause");      // 暫停中：暫停按鈕亮起來
     $("scrCatch").classList.toggle("hidden", s !== "catch");
     $("scrOver").classList.toggle("hidden", s !== "over");
     if (s === "title") $("bestTitle").textContent = best > 0 ? `最高分 ${best}` : "";
@@ -86,6 +87,7 @@
   function toggleMute() {
     const m = window.GameAudio.toggleMute();
     $("tMute").classList.toggle("muted", m);
+    $("tMute").classList.toggle("active", m);                  // 靜音中：靜音按鈕亮起來
   }
   function toggleHitbox() {
     showHitbox = !showHitbox;
@@ -646,10 +648,10 @@
     const x = C.PLAYER_X + 100 + g.distance * 12;
     if (x > W + 10) {
       ctx.fillStyle = "#ffd23f"; ctx.font = `20px ${FONT}`; ctx.textAlign = "right";
-      ctx.fillText(`垃圾車 ▶ ${Math.ceil(g.distance)} m`, W - 14, GROUND - 60);
+      ctx.fillText(`垃圾車 ▶ ${Math.ceil(g.distance)} m`, W - 14, GROUND - C.TRUCK_HINT_Y);
       return;
     }
-    drawTruckShape(x, GROUND + 6, 0.8, performance.now());
+    drawTruckShape(x, GROUND + 6, C.TRUCK_SCALE, performance.now());
   }
 
   // ───────────── 繪圖：角色 ─────────────
@@ -736,7 +738,7 @@
       const fade = Math.min(1, k / 0.4);                    // 前 40% 的時間：主畫面街景慢慢淡出，變成遊戲背景
       drawTitleScene(1 - fade);
       const truckX = W / 2 - 180 + 1100 * k * k;           // 垃圾車加速開走
-      const truckS = 1.45 - 0.65 * Math.min(1, k * 1.5);   // 慢慢縮小成遊戲中的大小
+      const truckS = 1.45 - (1.45 - C.TRUCK_SCALE) * Math.min(1, k * 1.5);   // 慢慢縮小成遊戲中的大小
       const truckY = titleTruckY() + (GROUND + 6 - titleTruckY()) * fade;   // 從街景的馬路移到遊戲的馬路
       drawTruckShape(truckX, truckY, truckS, now);
       const runIn = Math.min(1, g.introT / (INTRO_TIME * 0.7));

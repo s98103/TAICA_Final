@@ -169,8 +169,21 @@ kbd {
   justify-content: center;
   cursor: pointer;
 }
-.tool:hover { background: rgba(255, 210, 63, 0.35); }
-.tool.active { background: rgba(255, 210, 63, 0.55); }
+/* 滑鼠移上去才變色（手機沒有滑鼠，按過之後顏色會「卡住」，所以只在有滑鼠的裝置用） */
+@media (hover: hover) { .tool:hover { background: rgba(255, 210, 63, 0.35); } }
+/* 開啟中的功能（暫停中、靜音中、顯示碰撞框）：黃色亮起來；沒開的維持原本的深色 */
+.tool.active {
+  background: rgba(255, 210, 63, 0.85);
+  border-color: #fff3c4;
+  box-shadow: 0 0 1.2cqw rgba(255, 210, 63, 0.8);
+}
+.tool.active svg { fill: var(--ink); stroke: var(--ink); }
+.tool:active { transform: scale(0.9); }
+/* 手機：按鈕放大一點，比較好按 */
+@media (pointer: coarse) {
+  #toolbar { gap: 1cqw; }
+  .tool { width: 5.6cqw; height: 5.6cqw; border-width: 0.28cqw; }
+}
 .tool svg { width: 62%; height: 62%; fill: #fff; stroke: #fff; }
 .tool .off { display: none; }
 .tool.muted .on { display: none; }
@@ -246,6 +259,7 @@ kbd {
   font: 24px var(--font);
   align-items: center;
   justify-content: center;
+  padding-bottom: 18vh;          /* 字往上移一點（不要剛好在正中間） */
   z-index: 10;
 }
 @media (pointer: coarse) and (orientation: portrait) { #rotate { display: flex; } }

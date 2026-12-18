@@ -35,6 +35,8 @@ window.CONFIG = {
   PX_PER_METER: 10,
   TRUCK_START_DISTANCE: 40,   // 每一站開始時，垃圾車在前方幾公尺
   TRUCK_LOSE_DISTANCE: 150,   // 距離超過這個值 → 垃圾車轉彎開走 → 失敗
+  TRUCK_SCALE: 1.2,           // 遊戲中垃圾車畫多大（ART.truck.h 的幾倍）：比浣熊大一點才像真的車
+  TRUCK_HINT_Y: 175,          // 垃圾車在畫面外時，「垃圾車 ▶ 56 m」提示離地面多高（放高一點，才不會被手機的跳躍按鈕擋住）
   TRUCK_SPEED_RATIO: 0.92,    // 垃圾車速度 = 玩家正常跑速 × 這個比例（越接近 1 越難追）
   TRUCK_SPEED_RATIO_MAX: 0.96,
   TRUCK_RATIO_PER_ROUND: 0.01,
@@ -90,7 +92,7 @@ window.OBJECTS = {
 // 但不要小於碰撞框，不然玩家會覺得「沒碰到卻跌倒」。
 // 改了 h 之後要重新執行 python tools/build_scene.py（圖會依這裡的大小輸出）。
 window.ART = {
-  truck:   { src: "assets/scene/truck.webp",   h: 125,           // 縮放 1 倍時的高度（遊戲中是 0.8 倍）
+  truck:   { src: "assets/scene/truck.webp",   h: 125,           // 縮放 1 倍時的高度（遊戲中是 TRUCK_SCALE 倍，主畫面 1.45 倍）
              text: { x: 0.485, y: 0.225, size: 0.11 },             // 「清潔隊」的中心點：黃色車廂、綠條紋上方（圖寬、圖高的比例）
              light: { x: 0.78, y: 0.065 },                       // 車頂警示燈的位置（會閃）
              wheels: [{ x: 0.335, y: 0.842 }, { x: 0.795, y: 0.842 }],  // 兩個輪子的中心
