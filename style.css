@@ -33,6 +33,10 @@ html, body {
   top: 50%;
   width: min(100vw, calc(100vh * 16 / 9));
   height: min(100vh, calc(100vw * 9 / 16));
+  /* 手機瀏覽器的 100vh 會把「被網址列擋住的地方」也算進去，畫面上下會被切掉；
+     支援 dvh（實際看得到的高度）的瀏覽器改用 dvh */
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
   transform: translate(-50%, -50%);
   container-type: size;          /* 讓下面可以用 cqw（舞台寬度的 1%）當字級單位 */
 }
@@ -201,20 +205,36 @@ kbd {
   padding: 0 2.4cqw;
   pointer-events: none;
 }
+/* 圓形「玻璃」按鈕：深色半透明底（和右上角工具列同一種感覺）＋彩色外圈；
+   跳躍 = 黃色、箭頭朝上；滑行 = 藍色、箭頭朝下。按下去會縮小、變亮 */
 .ctrl {
+  --c: 255, 210, 63;                     /* 按鈕的顏色（RGB） */
   pointer-events: auto;
-  width: 13cqw;
-  height: 13cqw;
+  width: 11.5cqw;
+  height: 11.5cqw;
   border-radius: 50%;
-  border: 0.35cqw solid rgba(255, 255, 255, 0.75);
-  background: rgba(255, 210, 63, 0.3);
+  border: 0.4cqw solid rgba(var(--c), 0.9);
+  background: radial-gradient(circle at 50% 35%, rgba(var(--c), 0.28), rgba(10, 14, 40, 0.55) 70%);
+  box-shadow: 0 0.5cqw 1.2cqw rgba(0, 0, 0, 0.35), inset 0 0 1.2cqw rgba(var(--c), 0.25);
   color: #fff;
   font-family: var(--font);
-  font-size: 2.2cqw;
-  line-height: 1.3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1cqw;
   touch-action: none;
+  transition: transform 0.08s, background 0.08s;
 }
-.ctrl:active { background: rgba(255, 210, 63, 0.7); }
+.ctrl.slide { --c: 120, 190, 255; }
+.ctrl svg {
+  width: 5.2cqw; height: 5.2cqw;
+  fill: none; stroke: rgb(var(--c)); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0.2cqw 0 rgba(0, 0, 0, 0.4));
+}
+.ctrl span { font-size: 1.7cqw; letter-spacing: 0.15em; text-shadow: 0 0.15cqw 0 rgba(0, 0, 0, 0.5); }
+.ctrl:active { transform: scale(0.92); background: rgba(var(--c), 0.55); }
+.ctrl:active svg { stroke: #fff; }
 @media (pointer: fine) { #controls { display: none !important; } }
 
 #rotate {
