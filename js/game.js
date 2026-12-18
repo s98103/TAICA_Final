@@ -410,7 +410,7 @@
       ctx.fillRect(sx < 0 ? sx + W * 1.3 : sx, seeded(i + 7) * 150, 2, 2);
     }
     ctx.globalAlpha = 1;
-    ctx.beginPath(); ctx.arc(880, 70, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(800, 98, 26, 0, Math.PI * 2); ctx.fill();   // 月亮：放在右上角按鈕下面，才不會被按鈕擋住
 
     // 遠景大樓、近景騎樓（Gemini 生成的圖，左右重複排；越遠的捲得越慢 → 有景深）
     const SIDEWALK_TOP = GROUND - C.SIDEWALK_H;
@@ -688,7 +688,8 @@
 
   // ───────────── 繪圖：上方資訊 ─────────────
   function drawHUD() {
-    const bx = 300, by = 20, bw = 360, bh = 20;
+    // 距離條：寬 300，右邊停在 x = 600 附近，手機上放大的右上角按鈕（從 x ≈ 640 開始）才不會蓋到它
+    const bx = 290, by = 20, bw = 300, bh = 20;
     const ratio = Math.max(0, Math.min(1, g.distance / C.TRUCK_LOSE_DISTANCE));
     ctx.fillStyle = "rgba(10,14,40,0.55)"; ctx.beginPath(); ctx.roundRect(bx - 12, by - 10, bw + 24, bh + 38, 12); ctx.fill();
     ctx.fillStyle = "#333a5c"; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.fill();
