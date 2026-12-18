@@ -114,6 +114,15 @@
 
   const tap = (id, fn) => $(id).addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
   tap("btnStart", startGame);
+  // 手機按「開始遊戲」時順便進入全螢幕、鎖定橫向（Android 可以；iPhone 的 Safari 不允許網頁全螢幕，
+  // 要用「加入主畫面」再從圖示打開）。要用 pointerup：手指「放開」才算瀏覽器認可的點擊
+  $("btnStart").addEventListener("pointerup", () => {
+    const el = document.documentElement;
+    if (!matchMedia("(pointer: coarse)").matches || document.fullscreenElement || !el.requestFullscreen) return;
+    el.requestFullscreen({ navigationUI: "hide" })
+      .then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape"))
+      .catch(() => {});   // 不支援或被拒絕就算了，照常玩
+  });
   tap("btnHelp", () => show("scrHelp"));
   tap("btnHelpClose", () => hide("scrHelp"));
   tap("tPause", togglePause);
